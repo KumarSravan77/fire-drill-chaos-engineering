@@ -1,13 +1,50 @@
 # Fire Drill — Chaos Engineering
 
-A vendor-neutral, safety-first toolkit for planning controlled resilience
-experiments and grading service resilience, detection, and recovery separately.
+A vendor-neutral, safety-first toolkit for planning and running controlled
+resilience experiments, then grading service resilience, detection, and
+recovery separately.
 
 The public version contains no organization-specific integrations, services,
-hostnames, runbooks, credentials, or operational data. It does not execute cloud
-mutations. Instead, it validates an experiment contract and produces a preflight
-checklist and auditable report card; a deployment team can implement a reviewed
-adapter for its own platform.
+hostnames, runbooks, credentials, or operational data.
+
+## Agent-driven EKS experiments
+
+The `fire-drill-agent` workflow uses AWS Fault Injection Service (FIS) to target
+pods in an EKS namespace. It supports bounded pod deletion, CPU stress, and
+network latency experiments.
+
+```mermaid
+flowchart LR
+  P[Propose YAML plan] --> V[Verify AWS identity and EKS target]
+  V --> A[Independent approval + plan digest]
+  A --> F[Create immutable FIS template]
+  F --> X[Start experiment]
+  X --> M[Monitor state and CloudWatch stop alarms]
+  M --> R[Durable SQLite audit trail]
+```
+
+Render the generated template locally first (no AWS call):
+
+```bash
+fire-drill-agent render examples/eks-plan.yml
+```
+
+Then use a non-production AWS profile to move through each explicit gate:
+
+```bash
+fire-drill-agent --profile chaos-dev --region us-east-1 propose examples/eks-plan.yml
+fire-drill-agent approve <run-id> --approver reliability-reviewer --digest <plan-digest>
+fire-drill-agent --profile chaos-dev --region us-east-1 execute <run-id> --actor demo-operator
+fire-drill-agent --profile chaos-dev --region us-east-1 status <run-id>
+fire-drill-agent --profile chaos-dev --region us-east-1 stop <run-id> --actor demo-operator
+```
+
+`propose` and `execute` both verify the active account, region, and EKS cluster.
+The requester cannot approve their own plan. Execution is limited to development
+or staging, one to five pods, ten minutes or less, and requires at least one
+CloudWatch alarm as a FIS stop condition. Every transition is recorded in a
+local SQLite audit database. See [EKS setup](docs/eks-setup.md) before using the
+execution command.
 
 ## Standard AWS authentication
 
@@ -41,6 +78,9 @@ botocore can refresh temporary credentials automatically.
 - Staging requires an explicit approver.
 - Every plan requires rollback steps and monitored stop conditions.
 - Detection is graded independently from technical survival.
+- EKS experiments require an independent approver and digest-bound plan.
+- Native FIS stop conditions are mandatory; an empty alarm list is rejected.
+- No static AWS access keys are accepted, logged, or stored.
 
 ```bash
 pip install -e '.[dev]'

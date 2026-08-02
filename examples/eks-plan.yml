@@ -1,0 +1,18 @@
+requester: sre-requester
+service: checkout-api
+environment: development
+account_id: "111122223333"
+region: us-east-1
+cluster: demo-nonprod
+namespace: checkout
+label_selector: app=checkout-api
+kubernetes_service_account: fis-experiment
+action: pod-cpu-stress
+duration_seconds: 120
+selection_count: 1
+cpu_percent: 75
+fis_role_arn: arn:aws:iam::111122223333:role/FireDrillExperimentRole
+stop_condition_alarm_arns:
+  - arn:aws:cloudwatch:us-east-1:111122223333:alarm:checkout-error-budget-stop
+tags:
+  owner: sre-platform
