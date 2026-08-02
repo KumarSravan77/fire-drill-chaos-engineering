@@ -1,0 +1,16 @@
+[project]
+name = "fire-drill-chaos-engineering"
+version = "0.1.0"
+description = "Safety-first chaos experiment planner and report-card generator"
+requires-python = ">=3.10"
+dependencies = ["pydantic>=2.8,<3", "pyyaml>=6,<7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[project.scripts]
+fire-drill = "fire_drill.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

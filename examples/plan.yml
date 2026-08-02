@@ -1,0 +1,9 @@
+service: checkout-api
+environment: development
+scenario: container-stop
+duration_seconds: 120
+blast_radius_percent: 10
+rollback_command: restore checkout-api deployment
+stop_conditions:
+  - error rate exceeds 5 percent
+  - availability drops below 99 percent
