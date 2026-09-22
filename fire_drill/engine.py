@@ -29,4 +29,6 @@ def grade(plan: ExperimentPlan, observation: Observation) -> ReportCard:
     recovery = "PASS" if observation.recovered_within_seconds <= plan.duration_seconds else "FAIL"
     verdict = "PASS" if {resilience, detection, recovery} == {"PASS"} else "ACTION_REQUIRED"
     return ReportCard(service=plan.service, scenario=plan.scenario, resilience=resilience,
-                      detection=detection, recovery=recovery, verdict=verdict)
+                      detection=detection, recovery=recovery, verdict=verdict,
+                      detection_seconds=observation.detection_seconds,
+                      recovery_seconds=observation.recovered_within_seconds)

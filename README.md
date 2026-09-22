@@ -82,6 +82,21 @@ botocore can refresh temporary credentials automatically.
 - Native FIS stop conditions are mandatory; an empty alarm list is rejected.
 - No static AWS access keys are accepted, logged, or stored.
 
+## Cross-platform streaming fire drill
+
+`fire_drill.streaming_integration` emits a versioned, deterministic evidence
+envelope from a plan and streaming observations. The local contract demo uses
+synthetic data; constructing this envelope alone does not prove that an AWS FIS
+experiment ran or that the listed approver acted. Live experiments still use
+the separately audited `fire-drill-agent` approval and execution flow. The
+contract marks this evidence as `synthetic` and rejects an unverified live claim.
+The envelope carries a plan digest, approver field, blast radius, stop conditions,
+Kafka-compatible observations, and a correlation ID. OpenModelOps evaluates
+the streaming SLO and ARIA performs read-only Kafka investigation.
+
+See the end-to-end runbook in OpenModelOps under
+`examples/streaming-fire-drill/README.md`.
+
 ```bash
 pip install -e '.[dev]'
 fire-drill examples/plan.yml

@@ -31,6 +31,7 @@ class Observation(BaseModel):
     availability_percent: float = Field(ge=0, le=100)
     error_rate_percent: float = Field(ge=0, le=100)
     alert_fired: bool
+    detection_seconds: int | None = Field(default=None, ge=0)
     recovered_within_seconds: int = Field(ge=0)
 
 
@@ -42,3 +43,5 @@ class ReportCard(BaseModel):
     detection: str
     recovery: str
     verdict: str
+    detection_seconds: int | None = None
+    recovery_seconds: int
